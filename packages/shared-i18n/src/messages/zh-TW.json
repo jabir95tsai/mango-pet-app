@@ -1281,6 +1281,7 @@
       "openSettings": "前往設定",
       "backgroundOn": "鎖定螢幕時也會持續記錄路線",
       "starting": "正在取得你的位置…",
+      "preciseOff": "「精確位置」已關閉，無法記錄距離。點這裡到設定開啟。",
       "locationNeededTitle": "需要定位權限",
       "locationNeededBody": "請在「設定」中允許 Mango Pet 使用定位，才能記錄遛狗的時間與路線。",
       "startFailed": "無法開始記錄，請確認定位已開啟後再試一次。",

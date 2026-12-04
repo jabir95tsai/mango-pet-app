@@ -1281,6 +1281,7 @@
       "openSettings": "Open Settings",
       "backgroundOn": "Keeps recording while your screen is locked",
       "starting": "Getting your location…",
+      "preciseOff": "Precise Location is off, so distance can't be recorded. Tap to turn it on in Settings.",
       "locationNeededTitle": "Location access needed",
       "locationNeededBody": "Allow Mango Pet to use your location in Settings to record the time and route of your walk.",
       "startFailed": "Couldn't start recording. Check that Location Services are on and try again.",

@@ -413,6 +413,9 @@ export type WalkTrackingState = {
   route?: RouteSnapshot;
   reminderShown?: boolean;
   timingOnly?: boolean;
+  /** iOS "Precise Location" is off: fixes are km-wide and all get filtered,
+   *  so distance stays 0 until the user turns it back on in Settings. */
+  approximate?: boolean;
 };
 
 export type WalkTrackingListener = (state: WalkTrackingState) => void;
@@ -442,6 +445,7 @@ export class WalkTrackingService {
   private appStateSub: { remove: () => void } | null = null;
   private hintTimer: ReturnType<typeof setTimeout> | null = null;
   private backgroundMode = false;
+  private approximate = false;
   private hiddenSince: number | null = null;
   private lastPersistAt = 0;
   /** Bumped by reset(); an in-flight start() whose generation changed
@@ -474,6 +478,7 @@ export class WalkTrackingService {
   private async requestPermissions(): Promise<boolean | null> {
     const fg = await Location.requestForegroundPermissionsAsync();
     if (fg.status !== Location.PermissionStatus.GRANTED) return null;
+    this.approximate = fg.ios?.accuracy === "reduced";
     await Location.requestBackgroundPermissionsAsync().catch(() => {});
     return true;
   }
@@ -631,6 +636,7 @@ export class WalkTrackingService {
       isPaused: session.pausedSince !== null,
       backgroundEnabled: background,
       timingOnly: session.timingOnly,
+      approximate: !session.timingOnly && this.approximate,
       startedAt: new Date(session.startedAt),
       path: session.acc.path,
       totalDistanceKm: session.acc.totalDistanceKm,
@@ -731,6 +737,17 @@ export class WalkTrackingService {
     }
     const hiddenFor = this.hiddenSince !== null ? Date.now() - this.hiddenSince : 0;
     this.hiddenSince = null;
+    // The user may have flipped Precise Location in Settings while away.
+    if (this.state.approximate) {
+      void Location.getForegroundPermissionsAsync()
+        .then((p) => {
+          if (this.state.status === "tracking" && p.ios?.accuracy !== "reduced") {
+            this.approximate = false;
+            this.update({ approximate: false });
+          }
+        })
+        .catch(() => {});
+    }
     // The ticker is suspended in the background — catch up immediately.
     this.tick();
     if (this.state.status !== "tracking") return;

@@ -21,7 +21,7 @@
  * (Pause · Stop · Photo). Timing-only / denied keeps the scrolling column.
  */
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Animated, Easing, Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { AlertTriangle, Camera, Pause, Play, Square } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -124,7 +124,8 @@ export function TrackingActivePanel({
   onStop: () => void;
 }) {
   const blended = blendTodayProgress(storedTodayMin, state.durationMin, goalMin);
-  const key = hintKey(state.errorKind);
+  // Precise Location off explains a "weak signal", so it wins and links to Settings.
+  const key = state.approximate ? "Ios.walks.preciseOff" : hintKey(state.errorKind);
   const denied = state.errorKind === "permission_denied";
   const timer = formatMmSs(state.durationSec);
   const showMap = showsLiveMap(state);
@@ -142,10 +143,15 @@ export function TrackingActivePanel({
     </Text>
   ) : null;
   const gpsHint = key ? (
-    <View style={[styles.hint, showMap && styles.floatBar]} accessibilityLiveRegion="polite">
+    <Pressable
+      style={[styles.hint, showMap && styles.floatBar]}
+      accessibilityLiveRegion="polite"
+      accessibilityRole={state.approximate ? "button" : undefined}
+      onPress={state.approximate ? () => void Linking.openSettings().catch(() => {}) : undefined}
+    >
       <AlertTriangle size={14} color={denied ? colors.danger : colors.brandDeep} strokeWidth={2} />
       <Text style={[styles.hintText, denied && styles.hintDenied]}>{t(key)}</Text>
-    </View>
+    </Pressable>
   ) : null;
 
   /* Status pill — the dot doubles as the "still recording" signal */

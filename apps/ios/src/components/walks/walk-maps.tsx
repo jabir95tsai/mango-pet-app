@@ -40,7 +40,8 @@ export function HomeWalkMap({ recheckKey }: { recheckKey: unknown }) {
           return;
         }
         const pos =
-          (await Location.getLastKnownPositionAsync()) ??
+          // A stale cached fix can be hours old / another city.
+          (await Location.getLastKnownPositionAsync({ maxAge: 5 * 60_000 })) ??
           (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }));
         if (alive) setCoord({ latitude: pos.coords.latitude, longitude: pos.coords.longitude });
       } catch {
